@@ -36,26 +36,35 @@ get '/' do
   erb :index
 end
 
-get '/p/:year/:month/*' do
-  photo = Photo
-          .where(filename: "#{params[:year]}/#{params[:month]}/#{params[:splat].first}")
-          .first
-  image = photo&.image
-  return not_found if image.nil?
+# How long browsers and nginx may keep an image before checking it again.
+IMAGE_MAX_AGE = 7 * 24 * 60 * 60
 
-  content_type 'image/jpeg'
-  image
+helpers do
+  def requested_photo
+    Photo
+      .where(filename: "#{params[:year]}/#{params[:month]}/#{params[:splat].first}")
+      .first
+  end
+
+  # Sends a file from the bucket with caching headers. A browser or nginx
+  # that already has this version gets a 304 instead of the image.
+  def send_image(file)
+    return not_found if file.nil?
+
+    cache_control :public, max_age: IMAGE_MAX_AGE
+    etag file.etag.delete('"') if file.etag
+    last_modified file.last_modified
+    content_type 'image/jpeg'
+    file.body
+  end
+end
+
+get '/p/:year/:month/*' do
+  send_image(requested_photo&.image)
 end
 
 get '/t/:year/:month/*' do
-  photo = Photo
-          .where(filename: "#{params[:year]}/#{params[:month]}/#{params[:splat].first}")
-          .first
-  thumb = photo&.thumb
-  return not_found if thumb.nil?
-
-  content_type 'image/jpeg'
-  thumb
+  send_image(requested_photo&.thumb)
 end
 
 get '/g/:slug' do

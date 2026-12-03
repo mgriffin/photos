@@ -23,12 +23,12 @@ class Photo < Sequel::Model
     self.class.storage
   end
 
-  # The image's bytes, or nil if it isn't in the bucket.
+  # The image's file in the bucket, or nil if it isn't there.
   def image
     fetch(filename)
   end
 
-  # The thumbnail's bytes, or nil if it isn't in the bucket.
+  # The thumbnail's file in the bucket, or nil if it isn't there.
   def thumb
     fetch("t/#{filename}")
   end
@@ -41,6 +41,5 @@ class Photo < Sequel::Model
       .new(key: ENV['AWS_BUCKET'])
       .files
       .get(key)
-      &.body
   end
 end
