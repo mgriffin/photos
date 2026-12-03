@@ -15,6 +15,40 @@ describe Gallery do
     end
   end
 
+  context 'when gallery is empty' do
+    before do
+      create(:gallery)
+    end
+
+    let(:response) { get '/g/known-gallery' }
+
+    it 'says there are no photos' do
+      expect(response.body).to include('There are no photos here yet.')
+    end
+
+    it 'leaves out the slideshow' do
+      expect(response.body).not_to include('id="blueimp-gallery"', "getElementById('links')")
+    end
+  end
+
+  context 'when gallery has photos' do
+    before do
+      gallery = create(:gallery)
+      create(:photo, gallery_id: gallery.id, filename: '2021/03/second.jpg', created_at: Time.utc(2021, 3, 2))
+      create(:photo, gallery_id: gallery.id, filename: '2021/03/first.jpg', created_at: Time.utc(2021, 3, 1))
+    end
+
+    let(:response) { get '/g/known-gallery' }
+
+    it 'sets up the slideshow' do
+      expect(response.body).to include("getElementById('links')")
+    end
+
+    it 'shows them oldest first' do
+      expect(response.body.index('2021/03/first.jpg')).to be < response.body.index('2021/03/second.jpg')
+    end
+  end
+
   context 'when gallery is not found' do
     let(:response) { get '/g/unknown-gallery' }
 

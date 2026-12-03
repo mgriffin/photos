@@ -26,11 +26,13 @@ before do
 end
 
 get '/' do
-  page = params.fetch :page, 1
+  page = Integer(params.fetch(:page, 1), exception: false)
+  return not_found unless page&.positive?
+
   @photos = Photo
             .where(gallery_id: nil)
             .reverse(:created_at)
-            .paginate(page.to_i, 10)
+            .paginate(page, 10)
   erb :index
 end
 
@@ -38,20 +40,22 @@ get '/p/:year/:month/*' do
   photo = Photo
           .where(filename: "#{params[:year]}/#{params[:month]}/#{params[:splat].first}")
           .first
-  return not_found if photo.nil?
+  image = photo&.image
+  return not_found if image.nil?
 
   content_type 'image/jpeg'
-  photo.image
+  image
 end
 
 get '/t/:year/:month/*' do
   photo = Photo
           .where(filename: "#{params[:year]}/#{params[:month]}/#{params[:splat].first}")
           .first
-  return not_found if photo.nil?
+  thumb = photo&.thumb
+  return not_found if thumb.nil?
 
   content_type 'image/jpeg'
-  photo.thumb
+  thumb
 end
 
 get '/g/:slug' do

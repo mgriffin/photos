@@ -17,21 +17,24 @@ class Photo < Sequel::Model
                               })
   end
 
+  # The image's bytes, or nil if it isn't in the bucket.
   def image
-    aws
-      .directories
-      .new(key: ENV['AWS_BUCKET'])
-      .files
-      .get(filename)
-      .body
+    fetch(filename)
   end
 
+  # The thumbnail's bytes, or nil if it isn't in the bucket.
   def thumb
+    fetch("t/#{filename}")
+  end
+
+  private
+
+  def fetch(key)
     aws
       .directories
       .new(key: ENV['AWS_BUCKET'])
       .files
-      .get("t/#{filename}")
-      .body
+      .get(key)
+      &.body
   end
 end
