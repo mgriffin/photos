@@ -1,5 +1,5 @@
 #!/bin/bash
 
-set -r
+set -e
 
 bundle exec rubocop --display-cop-names --extra-details --parallel

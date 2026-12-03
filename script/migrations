@@ -1,6 +1,11 @@
 #!/bin/bash
 
-set -r
-source .env
+set -e
 
-bundle exec sequel -m db/migrations $DATABASE_URL
+if [ -f .env ]; then
+  source .env
+fi
+
+: "${DATABASE_URL:?DATABASE_URL must be set, in .env or the environment}"
+
+bundle exec sequel -m db/migrations "$DATABASE_URL"
