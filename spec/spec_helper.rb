@@ -6,6 +6,15 @@ require 'rspec'
 require 'rack/test'
 
 ENV['APP_ENV'] = 'test'
+
+# Photo#aws builds a Fog::Storage, which needs credentials even when it's
+# mocked. Set fake ones here so the specs never use the real bucket from .env
+# (Dotenv doesn't overwrite variables that are already set).
+ENV['AWS_ACCESS_KEY_ID'] = 'test-access-key'
+ENV['AWS_SECRET_ACCESS_KEY'] = 'test-secret-key'
+ENV['AWS_REGION'] = 'us-east-1'
+ENV['AWS_BUCKET'] = 'photos-test'
+ENV.delete('ENDPOINT')
 require "#{File.dirname(__FILE__)}/../app"
 
 RSpec.configure do |config|
