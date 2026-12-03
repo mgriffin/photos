@@ -10,7 +10,7 @@ describe Photo do
     dir = described_class.new.aws.directories.create(
       key: ENV['AWS_BUCKET']
     )
-    dir.files.create(key: attributes_for(:photo)[:filename])
+    dir.files.create(key: attributes_for(:photo)[:filename], body: 'jpeg')
   end
 
   context 'when photo is found' do
@@ -22,6 +22,32 @@ describe Photo do
 
     it 'returns status 200 OK' do
       expect(response).to be_ok
+    end
+
+    it 'returns the image' do
+      expect(response.body).to eq('jpeg')
+    end
+
+    it 'lets browsers and nginx cache it for a week' do
+      expect(response.headers['Cache-Control']).to include('public', 'max-age=604800')
+    end
+
+    it 'sends an ETag and Last-Modified' do
+      expect(response.headers).to include('ETag', 'Last-Modified')
+    end
+  end
+
+  context 'when the browser already has that version' do
+    before do
+      create(:photo)
+    end
+
+    let(:etag) { get(url).headers['ETag'] }
+    let(:response) { get url, {}, 'HTTP_IF_NONE_MATCH' => etag }
+    let(:url) { "/p/#{attributes_for(:photo)[:filename]}" }
+
+    it 'returns status 304 NOT MODIFIED' do
+      expect(response.status).to eq(304)
     end
   end
 

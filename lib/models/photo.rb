@@ -7,22 +7,28 @@ class Photo < Sequel::Model
   many_to_one :gallery
   many_to_one :photo
 
-  def aws
-    @aws ||= Fog::Storage.new({
-                                provider: 'AWS',
-                                aws_access_key_id: ENV['AWS_ACCESS_KEY_ID'],
-                                aws_secret_access_key: ENV['AWS_SECRET_ACCESS_KEY'],
-                                region: ENV['AWS_REGION'],
-                                endpoint: ENV['ENDPOINT']
-                              })
+  # One S3 connection per process, shared by every photo, so requests can
+  # reuse it instead of opening a new one each time.
+  def self.storage
+    @storage ||= Fog::Storage.new({
+                                    provider: 'AWS',
+                                    aws_access_key_id: ENV['AWS_ACCESS_KEY_ID'],
+                                    aws_secret_access_key: ENV['AWS_SECRET_ACCESS_KEY'],
+                                    region: ENV['AWS_REGION'],
+                                    endpoint: ENV['ENDPOINT']
+                                  })
   end
 
-  # The image's bytes, or nil if it isn't in the bucket.
+  def aws
+    self.class.storage
+  end
+
+  # The image's file in the bucket, or nil if it isn't there.
   def image
     fetch(filename)
   end
 
-  # The thumbnail's bytes, or nil if it isn't in the bucket.
+  # The thumbnail's file in the bucket, or nil if it isn't there.
   def thumb
     fetch("t/#{filename}")
   end
@@ -35,6 +41,5 @@ class Photo < Sequel::Model
       .new(key: ENV['AWS_BUCKET'])
       .files
       .get(key)
-      &.body
   end
 end
