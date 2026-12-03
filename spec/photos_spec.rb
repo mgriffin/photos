@@ -25,6 +25,18 @@ describe Photo do
     end
   end
 
+  context 'when the photo is in the database but not the bucket' do
+    before do
+      create(:photo, filename: '2021/03/missing.jpg')
+    end
+
+    let(:response) { get '/p/2021/03/missing.jpg' }
+
+    it 'returns status 404 NOT FOUND' do
+      expect(response.status).to eq(404)
+    end
+  end
+
   context 'when photo is not found' do
     let(:response) { get '/p/2020/10/unknown.jpg' }
 
