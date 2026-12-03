@@ -15,6 +15,20 @@ describe Gallery do
     end
   end
 
+  context 'when gallery has photos' do
+    before do
+      gallery = create(:gallery)
+      create(:photo, gallery_id: gallery.id, filename: '2021/03/second.jpg', created_at: Time.utc(2021, 3, 2))
+      create(:photo, gallery_id: gallery.id, filename: '2021/03/first.jpg', created_at: Time.utc(2021, 3, 1))
+    end
+
+    let(:response) { get '/g/known-gallery' }
+
+    it 'shows them oldest first' do
+      expect(response.body.index('2021/03/first.jpg')).to be < response.body.index('2021/03/second.jpg')
+    end
+  end
+
   context 'when gallery is not found' do
     let(:response) { get '/g/unknown-gallery' }
 
