@@ -26,11 +26,13 @@ before do
 end
 
 get '/' do
-  page = params.fetch :page, 1
+  page = Integer(params.fetch(:page, 1), exception: false)
+  return not_found unless page&.positive?
+
   @photos = Photo
             .where(gallery_id: nil)
             .reverse(:created_at)
-            .paginate(page.to_i, 10)
+            .paginate(page, 10)
   erb :index
 end
 
