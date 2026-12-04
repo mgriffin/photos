@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-describe Gallery do
+describe 'the home page', type: :request do
   let(:app) { Sinatra::Application }
   let(:response) { get '/' }
 

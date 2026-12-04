@@ -1,21 +1,19 @@
 # frozen_string_literal: true
 
-Sequel::Model.plugin :timestamps
-
 # A model class for photos
 class Photo < Sequel::Model
   many_to_one :gallery
-  many_to_one :photo
+  many_to_one :user
 
   # One S3 connection per process, shared by every photo, so requests can
   # reuse it instead of opening a new one each time.
   def self.storage
     @storage ||= Fog::Storage.new({
                                     provider: 'AWS',
-                                    aws_access_key_id: ENV['AWS_ACCESS_KEY_ID'],
-                                    aws_secret_access_key: ENV['AWS_SECRET_ACCESS_KEY'],
-                                    region: ENV['AWS_REGION'],
-                                    endpoint: ENV['ENDPOINT']
+                                    aws_access_key_id: ENV.fetch('AWS_ACCESS_KEY_ID', nil),
+                                    aws_secret_access_key: ENV.fetch('AWS_SECRET_ACCESS_KEY', nil),
+                                    region: ENV.fetch('AWS_REGION', nil),
+                                    endpoint: ENV.fetch('ENDPOINT', nil)
                                   })
   end
 
@@ -38,7 +36,7 @@ class Photo < Sequel::Model
   def fetch(key)
     aws
       .directories
-      .new(key: ENV['AWS_BUCKET'])
+      .new(key: ENV.fetch('AWS_BUCKET', nil))
       .files
       .get(key)
   end

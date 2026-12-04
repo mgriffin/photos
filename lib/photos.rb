@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
-Dir['./lib/models/*.rb'].sort.each do |file|
+Sequel::Model.plugin :timestamps
+
+Dir['./lib/models/*.rb'].each do |file|
   require file
 end

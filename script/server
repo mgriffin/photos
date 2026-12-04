@@ -1,2 +1,2 @@
 #!/usr/bin/env bash
-exec bin/rackup -p ${PORT:-9595}
+exec bundle exec unicorn -p "${PORT:-9595}" config.ru

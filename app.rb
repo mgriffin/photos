@@ -9,15 +9,8 @@ require 'will_paginate/sequel'
 
 Dotenv.load
 
-configure :production, :development do
-  @db = Sequel.connect(ENV['DATABASE_URL'])
-end
-
-configure :test do
-  @db = Sequel.connect('sqlite://db/photos_test.db')
-end
-
-@db.extension(:pagination)
+DB = Sequel.connect(test? ? 'sqlite://db/photos_test.db' : ENV.fetch('DATABASE_URL'))
+DB.extension(:pagination)
 require './lib/photos'
 
 set :public_folder, "#{File.dirname(__FILE__)}/public"
