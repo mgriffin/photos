@@ -24,6 +24,21 @@ describe 'the home page', type: :request do
     end
   end
 
+  context 'when there are photos' do
+    before do
+      [1, 2, 3, 11, 22].each do |day|
+        create(:photo, filename: "2021/03/#{day}.jpg", created_at: Time.new(2021, 3, day, 12))
+      end
+    end
+
+    it 'shows when each was taken' do
+      expect(response.body).to include(
+        'Monday, March 1st 2021', 'Tuesday, March 2nd 2021', 'Wednesday, March 3rd 2021',
+        'Thursday, March 11th 2021', 'Monday, March 22nd 2021'
+      )
+    end
+  end
+
   context 'when there is more than one page' do
     before do
       11.times { |i| create(:photo, filename: "2021/03/#{i}.jpg") }

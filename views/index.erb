@@ -7,7 +7,7 @@
     <div class="photo">
       <div class="photo-info">
         <h4><%= photo.title %></h4>
-        <p class="moment"><%= photo.created_at %></p>
+        <p class="moment"><%= long_date(photo.created_at) %></p>
       </div>
       <img src="<%= image_path('p', photo) %>" alt="<%= photo.title %>">
     </div>

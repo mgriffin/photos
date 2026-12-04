@@ -37,6 +37,13 @@ end
 IMAGE_MAX_AGE = 7 * 24 * 60 * 60
 
 helpers do
+  # A date like "Tuesday, March 2nd 2021".
+  def long_date(time)
+    day = time.day
+    suffix = (11..13).cover?(day) ? 'th' : { 1 => 'st', 2 => 'nd', 3 => 'rd' }.fetch(day % 10, 'th')
+    time.strftime("%A, %B #{day}#{suffix} %Y")
+  end
+
   # The path to a photo's image (prefix 'p') or thumbnail (prefix 't'), with
   # each part of the filename percent-encoded so it's safe in a URL or CSS.
   def image_path(prefix, photo)
