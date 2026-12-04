@@ -40,12 +40,54 @@ describe Gallery do
 
     let(:response) { get '/g/known-gallery' }
 
+    it 'loads the thumbnails as people scroll' do
+      expect(response.body.scan(/<img [^>]*>/)).to all(include('loading="lazy"'))
+    end
+
     it 'sets up the slideshow' do
       expect(response.body).to include("getElementById('links')")
     end
 
     it 'shows them oldest first' do
       expect(response.body.index('2021/03/first.jpg')).to be < response.body.index('2021/03/second.jpg')
+    end
+  end
+
+  context 'when titles contain HTML' do
+    before do
+      gallery = create(:gallery, title: 'Rock & <b>Roll</b>')
+      create(:photo, gallery_id: gallery.id, title: '"Quoted" <i>title</i>')
+    end
+
+    let(:response) { get '/g/known-gallery' }
+
+    it 'escapes the gallery title' do
+      expect(response.body).to include('Rock &amp; &lt;b&gt;Roll&lt;/b&gt;')
+    end
+
+    it 'escapes photo titles in attributes' do
+      expect(response.body).to include('alt="&quot;Quoted&quot; &lt;i&gt;title&lt;/i&gt;"')
+    end
+  end
+
+  context 'when a filename needs encoding' do
+    before do
+      gallery = create(:gallery)
+      create(:photo, gallery_id: gallery.id, filename: "2021/03/a b's (1).jpg")
+    end
+
+    let(:response) { get '/g/known-gallery' }
+
+    it 'encodes it in the link to the image' do
+      expect(response.body).to include('href="/p/2021/03/a%20b%27s%20%281%29.jpg"')
+    end
+
+    it 'encodes it in the thumbnail' do
+      expect(response.body).to include('src="/t/2021/03/a%20b%27s%20%281%29.jpg"')
+    end
+
+    it 'encodes it in the header background' do
+      expect(response.body).to include("url('/p/2021/03/a%20b%27s%20%281%29.jpg')")
     end
   end
 
