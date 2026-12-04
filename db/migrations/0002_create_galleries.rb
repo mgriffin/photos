@@ -15,8 +15,10 @@ Sequel.migration do
   end
 
   down do
-    drop_table(:galleries)
+    alter_table(:photos) do
+      drop_foreign_key :gallery_id
+    end
 
-    drop_column :photos, :gallery_id
+    drop_table(:galleries)
   end
 end

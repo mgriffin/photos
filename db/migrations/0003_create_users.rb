@@ -20,6 +20,14 @@ Sequel.migration do
   end
 
   down do
+    alter_table(:galleries) do
+      drop_foreign_key :user_id
+    end
+
+    alter_table(:photos) do
+      drop_foreign_key :user_id
+    end
+
     drop_table(:users)
   end
 end
