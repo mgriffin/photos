@@ -8,7 +8,7 @@ describe Photo do
     Fog::Mock.reset
 
     dir = described_class.new.aws.directories.create(
-      key: ENV['AWS_BUCKET']
+      key: ENV.fetch('AWS_BUCKET', nil)
     )
     dir.files.create(key: "t/#{attributes_for(:photo)[:filename]}", body: 'jpeg')
   end
