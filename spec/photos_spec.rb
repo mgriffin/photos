@@ -65,6 +65,19 @@ describe Photo do
       end
     end
 
+    context 'when the filename needs encoding' do
+      before do
+        bucket.files.create(key: "#{key_prefix}2021/03/a b's (1).jpg", body: 'spaced')
+        create(:photo, filename: "2021/03/a b's (1).jpg")
+      end
+
+      let(:response) { get "#{route}2021/03/a%20b%27s%20%281%29.jpg" }
+
+      it 'decodes the URL to find it' do
+        expect(response.body).to eq('spaced')
+      end
+    end
+
     context 'when the photo is not found' do
       let(:response) { get "#{route}2020/10/unknown.jpg" }
 

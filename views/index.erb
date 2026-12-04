@@ -9,7 +9,7 @@
         <h4><%= photo.title %></h4>
         <p class="moment"><%= photo.created_at %></p>
       </div>
-      <img src="/p/<%= photo.filename %>" alt="<%= photo.title %>">
+      <img src="<%= image_path('p', photo) %>" alt="<%= photo.title %>">
     </div>
   <% end %>
   <%== will_paginate @photos %>

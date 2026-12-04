@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require 'dotenv'
+require 'erb'
 require 'fog/aws'
 require 'sequel'
 require 'sinatra'
@@ -36,6 +37,12 @@ end
 IMAGE_MAX_AGE = 7 * 24 * 60 * 60
 
 helpers do
+  # The path to a photo's image (prefix 'p') or thumbnail (prefix 't'), with
+  # each part of the filename percent-encoded so it's safe in a URL or CSS.
+  def image_path(prefix, photo)
+    "/#{prefix}/#{photo.filename.split('/').map { |part| ERB::Util.url_encode(part) }.join('/')}"
+  end
+
   def requested_photo
     Photo
       .where(filename: "#{params[:year]}/#{params[:month]}/#{params[:splat].first}")

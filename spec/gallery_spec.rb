@@ -66,6 +66,27 @@ describe Gallery do
     end
   end
 
+  context 'when a filename needs encoding' do
+    before do
+      gallery = create(:gallery)
+      create(:photo, gallery_id: gallery.id, filename: "2021/03/a b's (1).jpg")
+    end
+
+    let(:response) { get '/g/known-gallery' }
+
+    it 'encodes it in the link to the image' do
+      expect(response.body).to include('href="/p/2021/03/a%20b%27s%20%281%29.jpg"')
+    end
+
+    it 'encodes it in the thumbnail' do
+      expect(response.body).to include('src="/t/2021/03/a%20b%27s%20%281%29.jpg"')
+    end
+
+    it 'encodes it in the header background' do
+      expect(response.body).to include("url('/p/2021/03/a%20b%27s%20%281%29.jpg')")
+    end
+  end
+
   context 'when gallery is not found' do
     let(:response) { get '/g/unknown-gallery' }
 

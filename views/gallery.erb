@@ -3,7 +3,7 @@
     <h3>There are no photos here yet.</h3>
   </div>
 <% else %>
-  <div class="row album-header" style="background: url(/p/<%= @gallery.photos.first.filename %>) center no-repeat;">
+  <div class="row album-header" style="background: url('<%= image_path('p', @gallery.photos.first) %>') center no-repeat;">
     <div class="dimmer">
       <h3><%= @gallery.title %>
       <br /><small><%= @gallery.created_at.strftime("%A, %-d %B, %Y") %></small>
@@ -14,8 +14,8 @@
   <div class="row">
     <div id="links">
     <% @gallery.photos.each do |photo| %>
-        <a href="/p/<%= photo.filename %>" title="<%= photo.title %>">
-          <img src="/t/<%= photo.filename %>" alt="<%= photo.title %>">
+        <a href="<%= image_path('p', photo) %>" title="<%= photo.title %>">
+          <img src="<%= image_path('t', photo) %>" alt="<%= photo.title %>">
         </a>
     <% end %>
     </div>
