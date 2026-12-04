@@ -24,3 +24,6 @@ Style/ExponentialNotation:
   Enabled: true
 Style/SlicingWithRange:
   Enabled: true
+# Building indexes concurrently is a PostgreSQL feature; the app uses SQLite.
+Sequel/ConcurrentIndex:
+  Enabled: false

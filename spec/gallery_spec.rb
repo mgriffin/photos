@@ -91,6 +91,16 @@ describe Gallery do
     end
   end
 
+  context 'when another gallery has the same slug' do
+    before do
+      create(:gallery)
+    end
+
+    it "can't be created" do
+      expect { create(:gallery) }.to raise_error(Sequel::UniqueConstraintViolation)
+    end
+  end
+
   context 'when gallery is not found' do
     let(:response) { get '/g/unknown-gallery' }
 
