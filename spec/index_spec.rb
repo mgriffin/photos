@@ -10,6 +10,16 @@ describe 'the home page', type: :request do
     end
   end
 
+  context 'when there is more than one page' do
+    before do
+      11.times { |i| create(:photo, filename: "2021/03/#{i}.jpg") }
+    end
+
+    it 'renders the page links as HTML' do
+      expect(response.body).to include('<div role="navigation" aria-label="Pagination" class="pagination">')
+    end
+  end
+
   context 'when you GET a later page' do
     let(:response) { get '/?page=2' }
 
