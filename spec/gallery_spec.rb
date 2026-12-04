@@ -49,6 +49,23 @@ describe Gallery do
     end
   end
 
+  context 'when titles contain HTML' do
+    before do
+      gallery = create(:gallery, title: 'Rock & <b>Roll</b>')
+      create(:photo, gallery_id: gallery.id, title: '"Quoted" <i>title</i>')
+    end
+
+    let(:response) { get '/g/known-gallery' }
+
+    it 'escapes the gallery title' do
+      expect(response.body).to include('Rock &amp; &lt;b&gt;Roll&lt;/b&gt;')
+    end
+
+    it 'escapes photo titles in attributes' do
+      expect(response.body).to include('alt="&quot;Quoted&quot; &lt;i&gt;title&lt;/i&gt;"')
+    end
+  end
+
   context 'when gallery is not found' do
     let(:response) { get '/g/unknown-gallery' }
 

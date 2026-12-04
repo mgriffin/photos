@@ -10,6 +10,20 @@ describe 'the home page', type: :request do
     end
   end
 
+  context 'when a photo title contains HTML' do
+    before do
+      create(:photo, title: '<script>alert(1)</script>')
+    end
+
+    it 'escapes it' do
+      expect(response.body).to include('&lt;script&gt;alert(1)&lt;/script&gt;')
+    end
+
+    it 'still renders the layout as HTML' do
+      expect(response.body).to include('<!DOCTYPE html>')
+    end
+  end
+
   context 'when there is more than one page' do
     before do
       11.times { |i| create(:photo, filename: "2021/03/#{i}.jpg") }

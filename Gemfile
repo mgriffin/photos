@@ -3,6 +3,7 @@
 source 'https://rubygems.org'
 
 gem 'dotenv'
+gem 'erubi'
 gem 'fog-aws'
 gem 'rack'
 gem 'sequel'

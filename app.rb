@@ -14,6 +14,9 @@ DB.extension(:pagination)
 require './lib/photos'
 
 set :public_folder, "#{File.dirname(__FILE__)}/public"
+# Escape everything a view outputs with <%= %>. Use <%== %> for HTML that's
+# already safe, such as a rendered template or will_paginate's links.
+set :erb, escape_html: true
 before do
   headers 'X-Clacks-Overhead' => 'GNU Terry Pratchett'
 end
