@@ -3,13 +3,13 @@
     <h3>There are no photos here yet.</h3>
   </div>
 <% else %>
-  <% @photos.each do |photo| %>
+  <% @photos.each_with_index do |photo, index| %>
     <div class="photo">
       <div class="photo-info">
         <h4><%= photo.title %></h4>
         <p class="moment"><%= long_date(photo.created_at) %></p>
       </div>
-      <img src="<%= image_path('p', photo) %>" alt="<%= photo.title %>">
+      <img src="<%= image_path('p', photo) %>" alt="<%= photo.title %>"<%== ' loading="lazy"' unless index.zero? %>>
     </div>
   <% end %>
   <%== will_paginate @photos %>

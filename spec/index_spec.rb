@@ -31,6 +31,11 @@ describe 'the home page', type: :request do
       end
     end
 
+    it 'loads the first photo straight away and the rest as people scroll' do
+      lazy = response.body.scan(/<img [^>]*>/).map { |img| img.include?('loading="lazy"') }
+      expect(lazy).to eq([false, true, true, true, true])
+    end
+
     it 'shows when each was taken' do
       expect(response.body).to include(
         'Monday, March 1st 2021', 'Tuesday, March 2nd 2021', 'Wednesday, March 3rd 2021',

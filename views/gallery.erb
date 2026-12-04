@@ -15,7 +15,7 @@
     <div id="links">
     <% @gallery.photos.each do |photo| %>
         <a href="<%= image_path('p', photo) %>" title="<%= photo.title %>">
-          <img src="<%= image_path('t', photo) %>" alt="<%= photo.title %>">
+          <img src="<%= image_path('t', photo) %>" alt="<%= photo.title %>" loading="lazy">
         </a>
     <% end %>
     </div>

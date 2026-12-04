@@ -40,6 +40,10 @@ describe Gallery do
 
     let(:response) { get '/g/known-gallery' }
 
+    it 'loads the thumbnails as people scroll' do
+      expect(response.body.scan(/<img [^>]*>/)).to all(include('loading="lazy"'))
+    end
+
     it 'sets up the slideshow' do
       expect(response.body).to include("getElementById('links')")
     end
