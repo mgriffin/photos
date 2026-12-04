@@ -1,11 +1,9 @@
 # frozen_string_literal: true
 
-Sequel::Model.plugin :timestamps
-
 # A model class for photos
 class Photo < Sequel::Model
   many_to_one :gallery
-  many_to_one :photo
+  many_to_one :user
 
   # One S3 connection per process, shared by every photo, so requests can
   # reuse it instead of opening a new one each time.
